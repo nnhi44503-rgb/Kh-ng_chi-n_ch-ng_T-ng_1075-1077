@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Hành trình giải mã lịch sử – Đại chiến 1075–1077</title>
+<style>
+/* ============================================================
+   BIẾN & NỀN TẢNG
+   ============================================================ */
+:root{
+  --bg:#211815; --wine:#641F28; --brown:#493229;
+  --gold:#D6AC58; --gold-l:#F2D89A; --cream:#E9D7B5;
+  --green:#269B67; --red:#C94C4C;
+  --digit-bg:#D9472B; --digit-fg:#FFFFFF;
+  --serif:Georgia,"Times New Roman",serif;
+  --shadow:0 18px 48px rgba(0,0,0,.6);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  color:var(--cream);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(100,31,40,.55), transparent 45%),
+    radial-gradient(circle at 88% 92%, rgba(73,50,41,.7), transparent 50%),
+    #170e0c;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(214,172,88,.035) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgba(214,172,88,.02) 0 2px, transparent 2px 13px);
+}
+button{font-family:inherit}
+body.no-fx *{animation:none!important;transition:none!important}
+
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+#topbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:16px;padding:9px 20px;
+  background:linear-gradient(180deg,#33221c,#1d1210);
+  border-bottom:2px solid var(--gold);
+  box-shadow:0 6px 22px rgba(0,0,0,.55);
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{width:42px;height:42px;flex:0 0 auto;color:var(--gold);filter:drop-shadow(0 0 8px rgba(214,172,88,.45))}
+.brand-mark svg{width:100%;height:100%}
+.brand h1{font-family:var(--serif);font-size:1rem;letter-spacing:.13em;margin:0;color:var(--gold-l);white-space:nowrap}
+.brand p{margin:2px 0 0;font-size:.7rem;letter-spacing:.06em;color:#c9b48c;white-space:nowrap}
+
+.roundbar{display:flex;gap:6px;margin:0 auto}
+.round-chip{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-width:60px;padding:5px 9px;border-radius:9px;
+  background:rgba(0,0,0,.3);border:1.5px solid rgba(214,172,88,.3);
+  color:#8a7757;transition:.3s;font-size:.58rem;letter-spacing:.1em;font-weight:700;
+  text-transform:uppercase;
+}
+.round-chip b{font-family:var(--serif);font-size:1.05rem;letter-spacing:.04em;margin-bottom:1px}
+.round-chip.active{
+  background:linear-gradient(180deg,rgba(100,31,40,.92),rgba(51,26,26,.95));
+  border-color:var(--gold);color:var(--gold-l);
+  box-shadow:0 0 18px rgba(214,172,88,.4), inset 0 0 16px rgba(214,172,88,.12);
+}
+.round-chip.done{color:#8bf3bb;border-color:var(--green)}
+.round-chip.done b{color:#8bf3bb}
+
+.tools{display:flex;align-items:center;gap:7px}
+.icon-btn{
+  width:38px;height:36px;border-radius:8px;cursor:pointer;font-size:.95rem;
+  background:linear-gradient(180deg,#3c2a23,#241815);
+  border:1.5px solid rgba(214,172,88,.45);color:var(--gold-l);transition:.18s;
+}
+.icon-btn:hover{border-color:var(--gold);box-shadow:0 0 14px rgba(214,172,88,.4);transform:translateY(-1px)}
+.icon-btn.off{opacity:.42;filter:grayscale(1)}
+#progressLabel{
+  font-family:var(--serif);font-size:.8rem;color:#c9b48c;letter-spacing:.05em;
+  padding:6px 13px;border-radius:8px;background:rgba(0,0,0,.3);
+  border:1.5px solid rgba(214,172,88,.3);white-space:nowrap;
+}
+#progressLabel b{color:var(--gold-l)}
+
+/* ============================================================
+   MAIN — 2 PHẦN: QUESTION | CALLER
+   ============================================================ */
+#main{flex:1;min-height:0;display:flex}
+
+#stage{
+  flex:1;min-width:0;overflow:auto;padding:22px;
+}
+#stage::-webkit-scrollbar{width:10px}
+#stage::-webkit-scrollbar-thumb{background:rgba(214,172,88,.35);border-radius:8px}
+
+.view{display:none;width:100%;max-width:1100px;margin:0 auto;animation:fadeUp .35s ease}
+.view.active{display:block}
+
+/* ============================================================
+   CALLER PANEL (CỐ ĐỊNH BÊN PHẢI)
+   ============================================================ */
+#callerPanel{
+  flex:0 0 360px;width:360px;
+  display:flex;flex-direction:column;align-items:center;
+  padding:16px 14px 18px;gap:10px;
+  background:linear-gradient(180deg,rgba(51,34,28,.94),rgba(26,16,14,.97));
+  border-left:2px solid rgba(214,172,88,.5);
+  box-shadow:-6px 0 22px rgba(0,0,0,.5);
+  overflow-y:auto;
+}
+#callerPanel::-webkit-scrollbar{width:8px}
+#callerPanel::-webkit-scrollbar-thumb{background:rgba(214,172,88,.35);border-radius:8px}
+
+.caller-plaque{
+  font-family:var(--serif);font-size:.78rem;letter-spacing:.24em;font-weight:800;
+  color:var(--gold);text-transform:uppercase;text-align:center;
+  text-shadow:0 0 12px rgba(214,172,88,.55);
+  padding:0 4px;
+}
+
+.scoreboard{
+  position:relative;
+  padding:18px 20px 16px;
+  background:linear-gradient(180deg,#2e1d14,#170c07);
+  border-radius:14px;
+  border:2.5px solid var(--gold);
+  box-shadow:
+    var(--shadow),
+    inset 0 0 50px rgba(0,0,0,.7),
+    inset 0 0 0 2px rgba(0,0,0,.55),
+    0 0 0 5px #0e0705,
+    0 0 0 7px rgba(214,172,88,.22);
+}
+.digit-row{display:flex;gap:12px;align-items:flex-end;justify-content:center}
+.digit-slot{position:relative;display:flex;flex-direction:column;align-items:center}
+.digit-slot .rings{
+  position:absolute;top:-12px;left:0;right:0;
+  display:flex;justify-content:space-between;padding:0 12px;
+  pointer-events:none;z-index:5;
+}
+.digit-slot .rings span{
+  width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%, #f4e2b0 0%, #c9a45b 45%, #8a6a2c 75%, #4a3410 100%);
+  border:1.4px solid #3a2a14;
+  box-shadow:inset 0 1px 2px rgba(255,255,255,.5), 0 2px 4px rgba(0,0,0,.7);
+}
+.digit{
+  position:relative;width:124px;height:170px;perspective:600px;
+  background:var(--digit-bg);border-radius:7px;
+  border:2.5px solid #0a0503;
+  box-shadow:
+    inset 0 0 0 2px rgba(0,0,0,.5),
+    inset 0 0 32px rgba(0,0,0,.55),
+    0 4px 12px rgba(0,0,0,.6);
+  overflow:hidden;
+}
+.digit > div{position:absolute;left:0;right:0;height:50%;overflow:hidden}
+.digit-static-top,.digit-flap-top{top:0;background:var(--digit-bg)}
+.digit-static-bottom,.digit-flap-bottom{bottom:0;background:var(--digit-bg)}
+.digit > div > span{
+  position:absolute;width:100%;height:170px;line-height:170px;
+  text-align:center;font-size:132px;font-weight:700;
+  color:var(--digit-fg);
+  text-shadow:0 2px 0 rgba(0,0,0,.35), 0 0 12px rgba(0,0,0,.25);
+  font-family:Georgia,"Times New Roman",serif;
+}
+.digit-static-top > span,.digit-flap-top > span{top:0}
+.digit-static-bottom > span,.digit-flap-bottom > span{top:-85px}
+.digit-static-top,.digit-flap-top{
+  border-bottom:2px solid rgba(0,0,0,.55);
+  box-shadow:inset 0 -3px 6px rgba(0,0,0,.35);
+}
+.digit-static-bottom,.digit-flap-bottom{
+  box-shadow:inset 0 3px 6px rgba(0,0,0,.4);
+}
+.digit-flap-top{transform-origin:center bottom;z-index:3;opacity:0}
+.digit-flap-bottom{transform-origin:center top;z-index:2;transform:rotateX(-90deg);opacity:0}
+
+.scoreboard-legs{display:flex;justify-content:center;gap:80px;margin-top:4px;position:relative}
+.leg{
+  width:7px;height:34px;background:linear-gradient(180deg,#4a2d1c,#1a0d06);
+  border-radius:2px;
+  box-shadow:inset 0 0 2px rgba(214,172,88,.4), 0 2px 4px rgba(0,0,0,.6);
+}
+.leg.left{transform:skewX(8deg)}
+.leg.right{transform:skewX(-8deg)}
+
+.call-result{
+  min-height:34px;font-family:var(--serif);font-size:1.14rem;letter-spacing:.08em;
+  color:var(--gold-l);font-weight:800;text-align:center;
+  opacity:0;transition:opacity .3s;
+}
+.call-result.show{opacity:1;animation:revealFlash .6s ease}
+
+.btn-call-number{
+  width:100%;padding:13px 18px;
+  font-size:1.02rem;letter-spacing:.14em;border-radius:11px;font-weight:800;
+  background:linear-gradient(180deg,#a6363d,#641F28);
+  color:#ffeec4;border:2.5px solid var(--gold);
+  box-shadow:
+    0 0 24px rgba(100,31,40,.7),
+    inset 0 1px 0 rgba(255,255,255,.2),
+    0 6px 18px rgba(0,0,0,.5);
+  cursor:pointer;transition:.2s;
+}
+.btn-call-number:hover:not(:disabled){
+  box-shadow:
+    0 0 36px rgba(214,172,88,.65),
+    inset 0 1px 0 rgba(255,255,255,.3),
+    0 8px 22px rgba(0,0,0,.55);
+  transform:translateY(-2px);
+}
+.btn-call-number:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+.call-post{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;
+}
+.call-post .btn{
+  padding:9px 10px;font-size:.76rem;letter-spacing:.06em;
+  border-radius:8px;font-weight:700;
+  background:linear-gradient(180deg,#3f2c24,#1f1410);
+  border:1.5px solid rgba(214,172,88,.55);color:var(--gold-l);
+  cursor:pointer;transition:.18s;
+}
+.call-post .btn:hover{
+  border-color:var(--gold);box-shadow:0 0 14px rgba(214,172,88,.4);
+}
+.call-post .btn:first-child{
+  border-color:rgba(38,155,103,.65);color:#8bf3bb;
+}
+.call-post .btn:first-child:hover{box-shadow:0 0 14px rgba(38,155,103,.5)}
+
+.call-status{
+  font-size:.78rem;color:#a08a68;letter-spacing:.05em;text-align:center;
+}
+.call-status b{color:var(--gold-l);font-family:var(--serif);font-size:.94rem}
+
+.caller-reset{
+  width:100%;padding:7px 12px;border-radius:8px;cursor:pointer;
+  font-size:.72rem;font-weight:700;letter-spacing:.08em;
+  background:rgba(0,0,0,.3);border:1.4px solid rgba(214,172,88,.4);color:#d9c298;transition:.18s;
+}
+.caller-reset:hover{border-color:var(--gold);color:var(--gold-l)}
+
+/* ============================================================
+   ROUND VIEW
+   ============================================================ */
+.round-wrap{padding:6px 0}
+.round-banner{
+  text-align:center;margin-bottom:24px;
+  padding:22px 26px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(60,42,35,.85),rgba(30,20,17,.92));
+  border:2px solid rgba(214,172,88,.45);
+  box-shadow:var(--shadow);
+  position:relative;overflow:hidden;
+}
+.round-banner::before{
+  content:"";position:absolute;inset:6px;border:1px solid rgba(214,172,88,.16);
+  border-radius:12px;pointer-events:none;
+}
+.round-eyebrow{
+  font-family:var(--serif);font-size:.74rem;letter-spacing:.26em;font-weight:800;
+  color:#e0bf7f;margin-bottom:6px;
+}
+.round-eyebrow span{color:var(--gold-l)}
+.round-title{
+  font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.1rem);letter-spacing:.12em;
+  color:var(--gold-l);margin:0 0 4px;
+  text-shadow:0 0 24px rgba(214,172,88,.4);
+}
+.round-sub{
+  font-size:.92rem;letter-spacing:.2em;color:#c9b48c;margin:0 0 10px;font-weight:600;
+}
+.round-intro{
+  font-size:.96rem;line-height:1.6;color:#eddcbb;font-style:italic;
+  max-width:680px;margin:0 auto;
+}
+
+.qcards{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+  gap:13px;max-width:900px;margin:0 auto 22px;
+}
+.qcard{
+  padding:20px 14px;border-radius:13px;
+  background:linear-gradient(180deg,rgba(73,50,41,.92),rgba(36,24,21,.95));
+  border:2px solid rgba(214,172,88,.4);
+  color:var(--cream);cursor:pointer;text-align:center;transition:.2s;
+  position:relative;font-family:inherit;
+}
+.qcard:hover:not(.done){
+  border-color:var(--gold);transform:translateY(-3px);
+  box-shadow:0 10px 26px rgba(0,0,0,.45), 0 0 22px rgba(214,172,88,.35);
+}
+.qcard .qc-label{
+  font-family:var(--serif);font-size:1.24rem;font-weight:800;
+  color:var(--gold-l);letter-spacing:.06em;margin-bottom:6px;
+}
+.qcard .qc-type{
+  font-size:.66rem;letter-spacing:.14em;color:#a08a68;text-transform:uppercase;
+}
+.qcard .qc-status{
+  position:absolute;top:7px;right:9px;font-size:1.05rem;
+}
+.qcard.done{
+  opacity:.55;border-color:rgba(38,155,103,.55);
+  background:linear-gradient(180deg,rgba(24,72,51,.35),rgba(20,32,26,.8));
+}
+.qcard.done .qc-status{color:#8bf3bb}
+.qcard.done .qc-label{color:#8bf3bb}
+.qcard.done .qc-type{color:#7a9b87}
+
+.round-actions{display:flex;justify-content:center}
+#btnNextRound{
+  padding:13px 40px;border-radius:12px;font-size:1.02rem;letter-spacing:.14em;font-weight:800;
+  background:linear-gradient(180deg,#a6363d,#641F28);
+  border:2px solid var(--gold);color:#ffeec4;cursor:pointer;transition:.2s;
+  box-shadow:0 0 24px rgba(100,31,40,.6);
+}
+#btnNextRound:hover:not(:disabled){
+  box-shadow:0 0 34px rgba(214,172,88,.6);transform:translateY(-2px);
+}
+#btnNextRound:disabled{
+  opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;
+  background:linear-gradient(180deg,#3f2c24,#1f1410);color:#8a7757;border-color:rgba(214,172,88,.3);
+}
+
+/* ============================================================
+   QUESTION VIEW
+   ============================================================ */
+.question-wrap{
+  padding:22px 26px;border-radius:16px;
+  background:linear-gradient(180deg,rgba(60,42,35,.94),rgba(30,20,17,.97));
+  border:2px solid rgba(214,172,88,.55);
+  box-shadow:var(--shadow);position:relative;
+}
+.question-wrap::before{
+  content:"";position:absolute;inset:6px;border:1px solid rgba(214,172,88,.14);
+  border-radius:12px;pointer-events:none;
+}
+.qhead{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-bottom:14px;margin-bottom:18px;
+  border-bottom:1px solid rgba(214,172,88,.3);
+}
+.qhead .round-tag{
+  font-family:var(--serif);font-size:.72rem;letter-spacing:.16em;font-weight:800;
+  color:#1a0d06;background:var(--gold);padding:5px 13px;border-radius:20px;
+}
+.qhead .num-tag{
+  font-family:var(--serif);font-size:.84rem;letter-spacing:.12em;color:var(--gold-l);
+  padding:5px 13px;border-radius:20px;border:1.5px solid rgba(214,172,88,.5);
+  background:rgba(0,0,0,.3);
+}
+.qhead .review-tag{
+  font-size:.68rem;letter-spacing:.12em;color:#8bf3bb;padding:4px 12px;
+  border-radius:20px;border:1.5px solid var(--green);background:rgba(38,155,103,.18);
+  font-weight:700;
+}
+.qhead .timer{
+  margin-left:auto;font-family:var(--serif);font-size:1.22rem;font-weight:700;letter-spacing:.06em;
+  padding:4px 14px;border-radius:9px;
+  background:rgba(0,0,0,.4);border:1.5px solid rgba(214,172,88,.5);color:var(--gold-l);
+  min-width:92px;text-align:center;
+}
+.qhead .timer.low{color:#ffb4a0;border-color:var(--red);animation:blink 1s infinite}
+.qhead .timer.timeup{color:#ff8a7a;border-color:var(--red);background:rgba(201,76,76,.18);animation:blink .8s infinite}
+.qhead .timer.static{color:#a08a68;font-size:1.4rem}
+
+.q-text{
+  font-size:1.34rem;line-height:1.55;font-weight:600;color:#f4e6c6;
+  margin-bottom:20px;text-align:center;
+}
+.q-text em{color:var(--gold-l);font-style:normal}
+
+.mc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+@media (max-width:820px){.mc-grid{grid-template-columns:1fr}}
+.mc-opt{
+  display:flex;align-items:center;gap:13px;padding:15px 16px;border-radius:12px;cursor:pointer;
+  text-align:left;font-size:1rem;line-height:1.45;color:var(--cream);
+  background:linear-gradient(180deg,rgba(73,50,41,.92),rgba(36,24,21,.95));
+  border:2px solid rgba(214,172,88,.35);transition:.18s;
+}
+.mc-opt:hover:not(:disabled):not(.revealed){
+  border-color:var(--gold);transform:translateY(-2px);
+  box-shadow:0 8px 22px rgba(0,0,0,.4), 0 0 20px rgba(214,172,88,.3);
+}
+.mc-opt:disabled{cursor:default}
+.mc-key{
+  flex:0 0 auto;width:36px;height:36px;border-radius:8px;
+  display:grid;place-items:center;
+  font-family:var(--serif);font-weight:800;font-size:1.08rem;
+  background:rgba(214,172,88,.15);border:1.6px solid rgba(214,172,88,.55);color:var(--gold-l);
+}
+.mc-text{flex:1}
+.mc-mark{font-size:1.35rem;font-weight:900;width:26px;text-align:center}
+.mc-opt.correct{
+  background:linear-gradient(180deg,#1f6b48,#14472f);
+  border-color:var(--green);animation:pulseOk .6s ease;
+}
+.mc-opt.correct .mc-key{background:rgba(38,155,103,.4);border-color:var(--green);color:#c8ffe4}
+.mc-opt.correct .mc-mark{color:#8bf3bb}
+.mc-opt.wrong{
+  background:linear-gradient(180deg,#7a2c2c,#4d1c1c);
+  border-color:var(--red);opacity:.9;
+}
+.mc-opt.wrong .mc-key{background:rgba(201,76,76,.4);border-color:var(--red);color:#ffe0e0}
+.mc-opt.wrong .mc-mark{color:#ff9c9c}
+
+.tf-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:8px}
+@media (max-width:760px){.tf-wrap{grid-template-columns:1fr}}
+.tf-btn{
+  padding:28px 18px;border-radius:15px;cursor:pointer;font-family:var(--serif);
+  font-size:1.8rem;font-weight:800;letter-spacing:.16em;color:#ffeec4;
+  background:linear-gradient(180deg,#3f2c24,#1f1410);
+  border:3px solid rgba(214,172,88,.55);transition:.2s;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 22px rgba(0,0,0,.45);
+}
+.tf-btn:hover:not(:disabled):not(.revealed){
+  transform:translateY(-3px);
+  box-shadow:0 0 32px rgba(214,172,88,.5),0 12px 28px rgba(0,0,0,.5);
+}
+.tf-btn:disabled{cursor:default}
+.tf-btn.correct{
+  background:linear-gradient(180deg,#1f6b48,#14472f);
+  border-color:var(--green);animation:pulseOk .6s ease;
+}
+.tf-btn.wrong{
+  background:linear-gradient(180deg,#7a2c2c,#4d1c1c);
+  border-color:var(--red);opacity:.9;
+}
+.tf-btn .tf-mark{display:block;font-size:1.5rem;margin-top:6px;letter-spacing:0}
+
+.sort-instruction{
+  font-size:.94rem;color:#c9b48c;text-align:center;margin-bottom:14px;letter-spacing:.04em;
+}
+.sort-slots{display:grid;grid-template-columns:repeat(6,1fr);gap:9px;margin-bottom:16px}
+@media (max-width:1000px){.sort-slots{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.sort-slots{grid-template-columns:repeat(2,1fr)}}
+.sort-slot{
+  position:relative;min-height:105px;padding:14px 9px 9px;border-radius:11px;
+  background:rgba(0,0,0,.3);border:2px dashed rgba(214,172,88,.35);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  font-size:.8rem;line-height:1.4;color:#d9c7a3;text-align:center;transition:.25s;
+}
+.sort-slot .slot-num{
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  width:21px;height:21px;border-radius:50%;
+  background:var(--brown);border:1.4px solid var(--gold);
+  display:grid;place-items:center;font-size:.68rem;font-weight:800;color:var(--gold-l);
+}
+.sort-slot.filled{
+  border-style:solid;border-color:var(--gold);
+  background:rgba(100,31,40,.4);color:var(--gold-l);cursor:pointer;
+}
+.sort-slot.filled:hover{border-color:var(--gold-l);box-shadow:0 0 14px rgba(214,172,88,.4)}
+.sort-slot.ok{border-color:var(--green);background:rgba(38,155,103,.25);color:#c8ffe4}
+.sort-slot.bad{border-color:var(--red);background:rgba(201,76,76,.25);color:#ffd6d6}
+
+.sort-pool{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+@media (max-width:800px){.sort-pool{grid-template-columns:repeat(2,1fr)}}
+.sort-card{
+  padding:11px 13px;border-radius:10px;cursor:pointer;text-align:left;
+  background:linear-gradient(180deg,rgba(73,50,41,.92),rgba(36,24,21,.95));
+  border:1.6px solid rgba(214,172,88,.4);color:var(--cream);
+  font-size:.9rem;line-height:1.45;transition:.18s;
+}
+.sort-card:hover:not(.placed){border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.sort-card.placed{opacity:.32;cursor:default;transform:scale(.97)}
+.sort-card .sc-id{
+  display:inline-block;font-family:var(--serif);font-weight:800;color:var(--gold);
+  margin-right:6px;font-size:.84rem;
+}
+
+.open-q{
+  font-size:1.14rem;line-height:1.65;color:#f4e6c6;margin-bottom:16px;
+  padding:18px 22px;border-radius:12px;
+  background:rgba(0,0,0,.25);border-left:4px solid var(--gold);text-align:left;
+}
+.open-q em{color:var(--gold-l);font-style:normal}
+.hint-box{
+  margin-top:14px;padding:16px 20px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(214,172,88,.14),rgba(73,50,41,.4));
+  border:1.6px solid rgba(214,172,88,.55);
+  font-size:.98rem;line-height:1.7;color:#f2e4c0;
+  animation:fadeUp .35s ease;text-align:left;
+}
+.hint-box b{color:var(--gold-l);letter-spacing:.06em;display:block;margin-bottom:8px;font-size:.84rem}
+
+.feedback{
+  margin-top:16px;padding-top:14px;
+  border-top:1px dashed rgba(214,172,88,.35);
+  animation:fadeUp .3s ease;
+}
+.fb-status{
+  font-family:var(--serif);font-size:1.32rem;font-weight:800;letter-spacing:.06em;
+  text-align:center;padding:6px 0;
+}
+.fb-status.ok{color:#8bf3bb;text-shadow:0 0 16px rgba(38,155,103,.55)}
+.fb-status.no{color:#ff9c9c;text-shadow:0 0 16px rgba(201,76,76,.55)}
+.fb-explain{
+  font-size:.98rem;line-height:1.65;color:#dcc9a4;
+  padding:12px 16px;border-radius:10px;
+  background:rgba(0,0,0,.22);border-left:3px solid var(--gold);
+  margin-top:10px;animation:fadeUp .3s ease;
+}
+.fb-explain b{color:var(--gold-l)}
+.fb-answer-head{
+  font-family:var(--serif);font-size:1.04rem;color:#8bf3bb;
+  letter-spacing:.05em;margin-bottom:8px;text-align:center;
+}
+
+.q-actions{
+  display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+  margin-top:18px;padding-top:14px;
+  border-top:1px solid rgba(214,172,88,.2);
+}
+.btn{
+  padding:11px 24px;border-radius:10px;cursor:pointer;font-weight:700;
+  letter-spacing:.1em;font-size:.92rem;
+  background:linear-gradient(180deg,#3f2c24,#1f1410);
+  border:1.8px solid rgba(214,172,88,.55);color:var(--gold-l);
+  transition:.18s;
+}
+.btn:hover:not(:disabled){
+  border-color:var(--gold);box-shadow:0 0 22px rgba(214,172,88,.45);transform:translateY(-2px);
+}
+.btn-primary{
+  background:linear-gradient(180deg,#a6363d,#641F28);
+  border-color:var(--gold);color:#ffeec4;
+  box-shadow:0 0 24px rgba(100,31,40,.6);
+}
+.btn-primary:hover{box-shadow:0 0 34px rgba(214,172,88,.55)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ============================================================
+   OVERLAY / TOAST
+   ============================================================ */
+#overlay{
+  position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:24px;
+  background:radial-gradient(circle at 50% 45%,rgba(36,24,21,.88),rgba(10,6,5,.97));
+  backdrop-filter:blur(3px);animation:fadeIn .25s ease;
+}
+#overlay.hidden{display:none}
+.overlay-box{
+  max-width:900px;width:100%;max-height:90vh;overflow:auto;text-align:center;padding:36px 42px;
+  border-radius:20px;
+  background:linear-gradient(180deg,rgba(60,42,35,.98),rgba(26,16,14,.99));
+  border:2px solid var(--gold);
+  box-shadow:0 0 80px rgba(214,172,88,.35), var(--shadow);
+  animation:zoomIn .35s cubic-bezier(.2,.9,.3,1.2);
+}
+.overlay-box h2{
+  font-family:var(--serif);letter-spacing:.13em;color:var(--gold-l);font-size:1.55rem;margin:6px 0 12px;
+}
+.overlay-box p{font-size:1rem;line-height:1.7;color:#dcc9a4;margin:10px 0}
+.intro-title{
+  font-family:var(--serif);font-size:clamp(1.6rem,3.6vw,2.6rem);letter-spacing:.13em;
+  background:linear-gradient(180deg,#F7E7BB,#D6AC58 55%,#9c7430);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  margin:0;
+}
+.intro-sub{
+  font-family:var(--serif);font-size:clamp(.94rem,1.9vw,1.3rem);letter-spacing:.2em;
+  color:#e6cd96;margin:8px 0 2px;
+}
+.intro-era{font-size:.82rem;letter-spacing:.24em;color:#b39a72;margin-bottom:20px}
+.intro-msg{
+  max-width:720px;margin:0 auto 24px;padding:18px 26px;border-radius:14px;
+  background:linear-gradient(180deg,rgba(233,215,181,.1),rgba(73,50,41,.4));
+  border:1.5px solid rgba(214,172,88,.4);
+  font-size:1rem;line-height:1.75;color:#eddcbb;font-style:italic;
+}
+.intro-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.help-list{
+  text-align:left;max-width:720px;margin:0 auto 22px;padding-left:22px;
+  line-height:1.82;color:#dcc9a4;font-size:.96rem;
+}
+.help-list li{margin-bottom:7px}
+.help-list b{color:var(--gold-l)}
+.seal-row{display:flex;justify-content:center;gap:26px;margin:20px 0 22px;color:var(--gold)}
+.seal-row svg{width:76px;height:76px;filter:drop-shadow(0 0 18px rgba(214,172,88,.7));animation:sealPop .9s ease}
+
+#toast{
+  position:fixed;top:78px;left:50%;transform:translate(-50%,-18px);
+  z-index:120;padding:11px 24px;border-radius:10px;font-size:.92rem;font-weight:600;
+  background:linear-gradient(180deg,#3c2a23,#241815);
+  border:1.6px solid var(--gold);color:var(--gold-l);
+  box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:.3s;max-width:80vw;text-align:center;
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.warn{border-color:var(--red);color:#ffb4a0;background:linear-gradient(180deg,#4a1e1e,#241815)}
+#toast.ok{border-color:var(--green);color:#9df3c8;background:linear-gradient(180deg,#1c4433,#241815)}
+
+/* ============================================================
+   ANIMATION
+   ============================================================ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes zoomIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes pulseOk{0%{transform:scale(1)}40%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes sealPop{0%{transform:scale(.4) rotate(-15deg)}60%{transform:scale(1.15) rotate(5deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes revealFlash{0%{opacity:0;transform:scale(.8)}50%{opacity:1;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1200px){
+  #callerPanel{flex:0 0 320px;width:320px}
+  .digit{width:108px;height:150px}
+  .digit > div > span{height:150px;line-height:150px;font-size:116px}
+  .digit-static-bottom > span,.digit-flap-bottom > span{top:-75px}
+  .brand h1{font-size:.88rem}
+  .brand p{display:none}
+}
+@media (max-width:980px){
+  #main{flex-direction:column}
+  #callerPanel{
+    flex:0 0 auto;width:auto;
+    border-left:none;border-top:2px solid rgba(214,172,88,.5);
+    flex-direction:row;flex-wrap:wrap;
+    justify-content:center;align-items:center;
+    padding:10px 14px;gap:10px;
+  }
+  .caller-plaque{font-size:.66rem;flex:0 0 auto}
+  .scoreboard{padding:10px 14px;flex:0 0 auto}
+  .digit{width:78px;height:110px}
+  .digit > div > span{height:110px;line-height:110px;font-size:84px}
+  .digit-static-bottom > span,.digit-flap-bottom > span{top:-55px}
+  .scoreboard-legs{display:none}
+  .call-result{min-height:0;font-size:.92rem;flex:1}
+  .btn-call-number{width:auto;padding:10px 16px;font-size:.84rem}
+  .call-post{width:auto;grid-template-columns:auto auto}
+  .call-post .btn{padding:8px 10px;font-size:.72rem}
+  .call-status{flex:0 0 100%;order:10}
+  .caller-reset{width:auto;flex:0 0 auto;order:11}
+  #progressLabel{display:none}
+}
+@media (max-width:720px){
+  .round-chip{min-width:42px;padding:3px 5px;font-size:.5rem}
+  .round-chip b{font-size:.78rem}
+  .q-text{font-size:1.12rem}
+  .tf-btn{font-size:1.4rem;padding:22px 14px}
+  #stage{padding:14px}
+  .question-wrap{padding:16px}
+  .sort-slots{grid-template-columns:repeat(2,1fr)}
+  .sort-pool{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- ================= HEADER ================= -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="30" fill="none" stroke="currentColor" stroke-width="2"/>
+          <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="13" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M32 6 L36 20 L28 20 Z" fill="currentColor"/>
+          <path d="M32 58 L28 44 L36 44 Z" fill="currentColor"/>
+          <path d="M6 32 L20 28 L20 36 Z" fill="currentColor"/>
+          <path d="M58 32 L44 36 L44 28 Z" fill="currentColor"/>
+          <circle cx="32" cy="32" r="4" fill="currentColor"/>
+        </svg>
+      </div>
+      <div>
+        <h1>HÀNH TRÌNH GIẢI MÃ LỊCH SỬ</h1>
+        <p>ĐẠI CHIẾN 1075 – 1077 · Mỗi lần gọi tên là một cơ hội</p>
+      </div>
+    </div>
+    <div class="roundbar" id="roundbar"></div>
+    <div class="tools">
+      <div id="progressLabel">VÒNG <b>1</b>/5 · ĐÃ MỞ <b>0</b>/4</div>
+      <button class="icon-btn" id="btnSound" title="Bật / tắt âm thanh">🔊</button>
+      <button class="icon-btn" id="btnFx" title="Bật / tắt hiệu ứng">✨</button>
+      <button class="icon-btn" id="btnFull" title="Toàn màn hình (F)">⛶</button>
+      <button class="icon-btn" id="btnHelp" title="Hướng dẫn (?)">?</button>
+      <button class="icon-btn" id="btnRestart" title="Chơi lại từ đầu">↺</button>
+    </div>
+  </header>
+
+  <!-- ================= 2-PART MAIN ================= -->
+  <div id="main">
+
+    <!-- LEFT: QUESTION AREA -->
+    <main id="stage">
+      <section id="roundView" class="view active">
+        <div class="round-wrap">
+          <div class="round-banner">
+            <div class="round-eyebrow">VÒNG <span id="roundNum">1</span> / 5</div>
+            <h2 class="round-title" id="roundTitle">MẬT MÃ LỊCH SỬ</h2>
+            <p class="round-sub" id="roundSub">AI NHỚ BÀI NHANH NHẤT?</p>
+            <p class="round-intro" id="roundIntro"></p>
+          </div>
+          <div class="qcards" id="qcards"></div>
+          <div class="round-actions">
+            <button id="btnNextRound" disabled>CHUYỂN VÒNG →</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="questionView" class="view">
+        <div class="question-wrap" id="questionWrap"></div>
+      </section>
+    </main>
+
+    <!-- RIGHT: CALLER PANEL (CỐ ĐỊNH) -->
+    <aside id="callerPanel">
+      <div class="caller-plaque">GỌI HỌC SINH SỐ...</div>
+      <div class="scoreboard">
+        <div class="digit-row">
+          <div class="digit-slot">
+            <div class="rings"><span></span><span></span></div>
+            <div class="digit" id="callTens">
+              <div class="digit-static-top"><span>0</span></div>
+              <div class="digit-static-bottom"><span>0</span></div>
+              <div class="digit-flap-top"><span>0</span></div>
+              <div class="digit-flap-bottom"><span>0</span></div>
+            </div>
+          </div>
+          <div class="digit-slot">
+            <div class="rings"><span></span><span></span></div>
+            <div class="digit" id="callUnits">
+              <div class="digit-static-top"><span>0</span></div>
+              <div class="digit-static-bottom"><span>0</span></div>
+              <div class="digit-flap-top"><span>0</span></div>
+              <div class="digit-flap-bottom"><span>0</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="scoreboard-legs">
+          <div class="leg left"></div>
+          <div class="leg right"></div>
+        </div>
+      </div>
+      <div class="call-result" id="callResult"></div>
+      <button class="btn-call-number" id="btnCallNumber">GỌI SỐ</button>
+      <div class="call-post" id="callPost" hidden>
+        <button class="btn" id="btnAnswered">✓ ĐÃ TRẢ LỜI</button>
+        <button class="btn" id="btnAbsent">VẮNG – GỌI LẠI</button>
+      </div>
+      <div class="call-status" id="callStatus"></div>
+      <button class="caller-reset" id="btnResetCaller">↺ LÀM MỚI DANH SÁCH</button>
+    </aside>
+  </div>
+</div>
+
+<div id="overlay" class="hidden"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   0. TIỆN ÍCH
+   ============================================================ */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.prototype.slice.call(r.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const pad2 = n => n < 10 ? '0' + n : String(n);
+
+/* ============================================================
+   1. ÂM THANH
+   ============================================================ */
+let actx = null;
+function ensureAudio(){
+  if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+  if(actx && actx.state === 'suspended') actx.resume();
+}
+function tone(freq, dur, type, gain, delay){
+  if(!state.sound) return;
+  ensureAudio(); if(!actx) return;
+  try{
+    const t0 = actx.currentTime + (delay || 0);
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.06, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+function tickSound(){ tone(760, 0.045, 'square', 0.03); }
+function flipSound(){ tickSound(); setTimeout(tickSound, 75); }
+function chimeSound(){ [523,659,784,1046].forEach((f,i)=>tone(f,0.35,'sine',0.05,i*0.12)); }
+function correctSound(){ tone(660,0.12,'triangle',0.06); tone(990,0.2,'triangle',0.055,0.1); }
+function wrongSound(){ tone(200,0.2,'sawtooth',0.045); tone(150,0.26,'sawtooth',0.04,0.12); }
+
+/* ============================================================
+   2. TRẠNG THÁI
+   ============================================================ */
+const state = {
+  currentRound: 0,
+  done: {},
+  current: null,
+  view: 'round',
+  sound: true,
+  fx: true
+};
+const timerState = { remain: 0, total: 0, paused: false, id: null };
+const caller = { called: new Set(), current: null, busy: false };
+
+const VALID_NUMBERS = [
+  1,2,3,4,5,6,7,8,9,10,12,13,14,15,16,17,18,20,21,22,23,24,25,26,
+  28,30,31,32,33,34,35,36,38,40,41,42,43,44,45
+];
+
+/* ============================================================
+   3. DỮ LIỆU 20 CÂU HỎI
+   ============================================================ */
+const ROUNDS = [
+  {
+    id: 1, title: 'MẬT MÃ LỊCH SỬ', subtitle: 'AI NHỚ BÀI NHANH NHẤT?',
+    intro: 'Mật lệnh đã được gửi đến. Hãy cùng giải mã những bí mật đầu tiên của cuộc kháng chiến chống Tống 1075–1077.',
+    questions: [
+      { type:'mc', seconds:30,
+        q:'Cuộc kháng chiến chống Tống diễn ra năm nào?',
+        options:['938 – 939','981 – 982','1075 – 1077','1258 – 1285'], correct:2,
+        explain:'Cuộc kháng chiến chống Tống diễn ra trong hai năm 1075–1077 dưới sự lãnh đạo của Lý Thường Kiệt.' },
+      { type:'mc', seconds:30,
+        q:'Ai là tổng chỉ huy quân đội Đại Việt?',
+        options:['Trần Hưng Đạo','Lý Thường Kiệt','Ngô Quyền','Đinh Bộ Lĩnh'], correct:1,
+        explain:'Lý Thường Kiệt là tổng chỉ huy quân đội Đại Việt, người vạch ra đường lối kháng chiến và trực tiếp lãnh đạo.' },
+      { type:'mc', seconds:30,
+        q:'Nhà Tống chịu sức ép từ hai nước nào ở phía Bắc?',
+        options:['Chăm-pa và Đại Việt','Liêu và Hạ','Nguyên và Minh','Triều Tiên và Nhật Bản'], correct:1,
+        explain:'Nhà Tống chịu sức ép từ hai nước Liêu và Hạ ở phía Bắc, đồng thời gặp nhiều khó khăn nội bộ.' },
+      { type:'mc', seconds:30,
+        q:'Tư tưởng quân sự gắn liền với Lý Thường Kiệt?',
+        options:['Vườn không nhà trống','Tiên phát chế nhân','Đánh nhanh thắng nhanh','Rút lui hoàn toàn'], correct:1,
+        explain:'Đó là <b>Tiên phát chế nhân</b> – chủ động tiến công trước để chặn mũi nhọn của giặc.' }
+    ]
+  },
+  {
+    id: 2, title: 'DÒNG CHẢY THỜI GIAN', subtitle: 'SẮP XẾP LỊCH SỬ',
+    intro: 'Dòng thời gian đã bị xáo trộn. Hãy cùng khôi phục lại đúng trình tự các sự kiện của cuộc kháng chiến.',
+    questions: [
+      { type:'sort', seconds:60,
+        q:'Sắp xếp 6 sự kiện theo đúng trình tự lịch sử.',
+        events:[
+          { id:'A', text:'Xây phòng tuyến sông Như Nguyệt' },
+          { id:'B', text:'Tập kích Khâm Châu, Liêm Châu, Ung Châu' },
+          { id:'C', text:'Quân Tống tiến công, vượt sông' },
+          { id:'D', text:'Ung Châu thất thủ' },
+          { id:'E', text:'Đại Việt phản công, đánh bại quân Tống' },
+          { id:'F', text:'Lý Thường Kiệt xin giảng hòa' }
+        ],
+        order:['B','D','A','C','E','F'],
+        explain:'<b>B → D → A → C → E → F</b>: Tập kích căn cứ Tống (10/1075) → Ung Châu thất thủ (1/3/1076) → Xây phòng tuyến Như Nguyệt (1076) → Quân Tống vượt sông → Đại Việt phản công (đầu 1077) → Lý Thường Kiệt xin giảng hòa (3/1077).' },
+      { type:'mc', seconds:30,
+        q:'Cuộc tập kích các căn cứ nhà Tống bắt đầu khi nào?',
+        options:['Tháng 10/1075','Tháng 3/1076','Đầu 1077','Năm 1078'], correct:0,
+        explain:'Cuộc tập kích bắt đầu từ tháng 10/1075, phá hủy căn cứ hậu cần của nhà Tống ở Khâm Châu, Liêm Châu, Ung Châu.' },
+      { type:'mc', seconds:30,
+        q:'Sau chiến dịch tiến công trên đất Tống, quân Đại Việt đã làm gì?',
+        options:['Tiến sâu vào Trung Quốc','Rút về nước, xây phòng tuyến sông Như Nguyệt','Rút về phía Nam','Giải tán quân đội'], correct:1,
+        explain:'Sau khi hoàn thành mục tiêu phá hủy căn cứ hậu cần, quân Đại Việt rút về nước và xây dựng phòng tuyến sông Như Nguyệt (1076).' },
+      { type:'mc', seconds:30,
+        q:'Cuộc phản công lớn của Đại Việt diễn ra vào thời gian nào?',
+        options:['Đầu 1075','Cuối 1075','Đầu 1077','Cuối 1078'], correct:2,
+        explain:'Cuộc phản công lớn diễn ra vào đầu năm 1077, khi quân Tống đã suy yếu và thời cơ chín muồi.' }
+    ]
+  },
+  {
+    id: 3, title: 'BỘ NÃO QUÂN SỰ', subtitle: 'ĐOÁN CHIẾN THUẬT',
+    intro: 'Bộ não quân sự của Đại Việt đang chờ được thử thách. Hãy cùng đoán những chiến thuật, địa danh và nhân vật lịch sử.',
+    questions: [
+      { type:'mc', seconds:40,
+        q:'Gợi ý: “Chủ động tiến công trước để phá hủy căn cứ hậu cần, làm suy yếu đối phương.” Đó là tư tưởng gì?',
+        options:['Vườn không nhà trống','Tiên phát chế nhân','Đánh nhanh thắng nhanh','Phòng thủ chủ động'], correct:1,
+        explain:'Đó là tư tưởng <b>Tiên phát chế nhân</b> – chủ động tiến công trước để chặn mũi nhọn của giặc.' },
+      { type:'mc', seconds:40,
+        q:'Gợi ý: “Tuyến phòng thủ dài khoảng 30 km, tận dụng đầm lầy, gò cao.” Đó là công trình nào?',
+        options:['Phòng tuyến sông Như Nguyệt','Phòng tuyến sông Bạch Đằng','Phòng tuyến Tam Đảo','Phòng tuyến Vạn Xuân'], correct:0,
+        explain:'Đó là <b>phòng tuyến sông Như Nguyệt</b> – dài khoảng 30 km từ Tam Đảo đến Vạn Xuân, tận dụng đầm lầy, gò cao, bờ dốc.' },
+      { type:'mc', seconds:40,
+        q:'Đoán nhân vật: tổng chỉ huy quân đội · gắn với tư tưởng Tiên phát chế nhân · tổ chức phòng tuyến Như Nguyệt · chủ động giảng hòa khi đang thắng.',
+        options:['Lý Kế Nguyên','Lý Thường Kiệt','Tôn Đản','Thân Cảnh Phúc'], correct:1,
+        explain:'Đó là <b>Lý Thường Kiệt</b> – tổng chỉ huy quân đội Đại Việt, gắn liền với tư tưởng Tiên phát chế nhân và phòng tuyến Như Nguyệt.' },
+      { type:'mc', seconds:40,
+        q:'Ai chỉ huy thủy binh Đại Việt đánh tan hạm đội Tống ở khu vực Đông Kênh?',
+        options:['Lý Thường Kiệt','Lý Kế Nguyên','Tôn Đản','Quách Quỳ'], correct:1,
+        explain:'Lý Kế Nguyên chỉ huy thủy binh Đại Việt đánh tan hạm đội Tống ở Đông Kênh, góp phần cô lập bộ binh đối phương.' }
+    ]
+  },
+  {
+    id: 4, title: 'GIẢI CỨU LỊCH SỬ', subtitle: 'ĐÚNG HAY SAI?',
+    intro: 'Những nhận định lịch sử đang bị nghi ngờ. Hãy cùng giải cứu sự thật bằng kiến thức đã học.',
+    questions: [
+      { type:'tf', seconds:20,
+        q:'“Cuộc kháng chiến chống Tống diễn ra từ 1075 đến 1077.”', correct:true,
+        explain:'ĐÚNG. Cuộc kháng chiến chống Tống diễn ra trong hai năm 1075 – 1077.' },
+      { type:'tf', seconds:20,
+        q:'“Đại Việt chỉ sử dụng chiến thuật phòng thủ trong toàn bộ cuộc chiến.”', correct:false,
+        explain:'SAI. Đại Việt kết hợp tiến công chủ động năm 1075 với phòng ngự trên phòng tuyến Như Nguyệt và phản công các năm sau.' },
+      { type:'tf', seconds:20,
+        q:'“Phòng tuyến sông Như Nguyệt được xây để bảo vệ đường tiến về Ung Châu.”', correct:false,
+        explain:'SAI. Phòng tuyến được xây để ngăn quân Tống tiến về Thăng Long – kinh đô của Đại Việt.' },
+      { type:'tf', seconds:20,
+        q:'“Lý Thường Kiệt chủ động giảng hòa vì quân Đại Việt đã thất bại.”', correct:false,
+        explain:'SAI. Đại Việt đang nắm thế chủ động; giảng hòa để hạn chế tổn thất, bảo toàn lực lượng và giữ thành quả chiến thắng.' },
+      { type:'tf', seconds:20,
+        q:'“Cuộc kháng chiến góp phần bảo vệ nền độc lập, chủ quyền của Đại Việt.”', correct:true,
+        explain:'ĐÚNG. Cuộc kháng chiến thắng lợi góp phần bảo vệ vững chắc nền độc lập, chủ quyền và lãnh thổ của Đại Việt.' }
+    ]
+  },
+  {
+    id: 5, title: 'NHÀ CHIẾN LƯỢC TÀI BA', subtitle: 'THỬ THÁCH CUỐI CÙNG',
+    intro: 'Thời khắc quyết định: các nhà chiến lược tài ba cùng suy ngẫm về nghệ thuật quân sự và bài học lịch sử của Đại Việt.',
+    questions: [
+      { type:'open', seconds:0,
+        q:'<b>Tình huống:</b> Đại Việt đang thắng, quân Tống khó khăn, nhưng Lý Thường Kiệt chủ động xin giảng hòa. Vì sao?',
+        hint:'Tránh kéo dài chiến tranh · hạn chế tổn thất người và của · bảo toàn lực lượng · bảo vệ thành quả chiến thắng · duy trì hòa bình lâu dài.' },
+      { type:'open', seconds:0,
+        q:'Nêu <em>3 nguyên nhân quan trọng</em> làm nên thắng lợi của Đại Việt.',
+        hint:'(1) Tinh thần đoàn kết toàn dân; (2) Tài thao lược và sự lãnh đạo của Lý Thường Kiệt; (3) Nghệ thuật quân sự độc đáo, linh hoạt.' },
+      { type:'open', seconds:0,
+        q:'Dùng <em>3 từ khóa</em> khái quát nghệ thuật quân sự của Đại Việt.',
+        hint:'<b>CHỦ ĐỘNG – VỮNG CHẮC – LINH HOẠT</b>: chủ động tiến công trước; xây phòng tuyến vững chắc; linh hoạt phản công kết hợp ngoại giao.' }
+    ]
+  }
+];
+
+/* ============================================================
+   4. HELPERS
+   ============================================================ */
+const qKey = (r, q) => r + '-' + q;
+function typeLabel(t){
+  return { mc:'TRẮC NGHIỆM', tf:'ĐÚNG / SAI', sort:'SẮP XẾP', open:'THẢO LUẬN' }[t] || '';
+}
+
+/* ============================================================
+   5. SPLIT-FLAP DIGITS
+   ============================================================ */
+function setDigitInstant(el, d){
+  el.querySelector('.digit-static-top > span').textContent = d;
+  el.querySelector('.digit-static-bottom > span').textContent = d;
+  el.querySelector('.digit-flap-top > span').textContent = d;
+  el.querySelector('.digit-flap-bottom > span').textContent = d;
+  el.dataset.cur = String(d);
+}
+async function flipDigit(el, toDigit, speed){
+  const fromDigit = el.dataset.cur || '0';
+  if(fromDigit === String(toDigit)) return;
+
+  const staticTop  = el.querySelector('.digit-static-top > span');
+  const staticBot  = el.querySelector('.digit-static-bottom > span');
+  const flapTop    = el.querySelector('.digit-flap-top');
+  const flapTopSp  = flapTop.querySelector('span');
+  const flapBot    = el.querySelector('.digit-flap-bottom');
+  const flapBotSp  = flapBot.querySelector('span');
+
+  staticTop.textContent = toDigit;
+  staticBot.textContent = fromDigit;
+
+  flapTopSp.textContent = fromDigit;
+  flapTop.style.transition = 'none';
+  flapTop.style.transform = 'rotateX(0deg)';
+  flapTop.style.opacity = '1';
+
+  flapBotSp.textContent = toDigit;
+  flapBot.style.transition = 'none';
+  flapBot.style.transform = 'rotateX(-90deg)';
+  flapBot.style.opacity = '0';
+
+  void flapTop.offsetHeight;
+
+  const t1 = speed === 'fast' ? 95 : 150;
+  const t2 = speed === 'fast' ? 110 : 175;
+
+  flapTop.style.transition = `transform ${t1}ms ease-in, opacity ${t1}ms ease-in`;
+  flapTop.style.transform = 'rotateX(90deg)';
+  flipSound();
+  await sleep(t1);
+
+  flapTop.style.transition = 'none';
+  flapTop.style.opacity = '0';
+  flapTop.style.transform = 'rotateX(0deg)';
+
+  flapBot.style.transition = `transform ${t2}ms ease-out, opacity ${t2}ms ease-out`;
+  flapBot.style.transform = 'rotateX(0deg)';
+  flapBot.style.opacity = '1';
+  tickSound();
+  await sleep(t2);
+
+  staticBot.textContent = toDigit;
+  flapBot.style.transition = 'none';
+  flapBot.style.opacity = '0';
+  flapBot.style.transform = 'rotateX(-90deg)';
+  el.dataset.cur = String(toDigit);
+}
+async function flipToNumber(targetNum){
+  const tens = $('#callTens');
+  const units = $('#callUnits');
+  const tensTarget = Math.floor(targetNum / 10);
+  const unitsTarget = targetNum % 10;
+
+  const tensSeq = [], unitsSeq = [];
+  const inter = 2 + Math.floor(Math.random() * 2);
+  for(let i = 0; i < inter; i++){
+    tensSeq.push(Math.floor(Math.random() * 5));
+    unitsSeq.push(Math.floor(Math.random() * 10));
+  }
+  tensSeq.push(tensTarget);
+  unitsSeq.push(unitsTarget);
+
+  const runTens = (async () => {
+    for(const d of tensSeq){ await flipDigit(tens, d, 'fast'); await sleep(45); }
+  })();
+  const runUnits = (async () => {
+    await sleep(80);
+    for(const d of unitsSeq){ await flipDigit(units, d, 'fast'); await sleep(45); }
+  })();
+  await Promise.all([runTens, runUnits]);
+}
+
+/* ============================================================
+   6. HEADER & ROUND VIEW
+   ============================================================ */
+function updateHeader(){
+  const r = state.currentRound;
+  const round = ROUNDS[r];
+  const doneCount = round.questions.filter((_, i) => state.done[qKey(r, i)]).length;
+  const total = round.questions.length;
+
+  $('#progressLabel').innerHTML = `VÒNG <b>${r+1}</b>/5 · ĐÃ MỞ <b>${doneCount}</b>/${total}`;
+
+  const bar = $('#roundbar');
+  bar.innerHTML = ROUNDS.map((rd, i) => {
+    const isDone = rd.questions.every((_, qi) => state.done[qKey(i, qi)]);
+    const cls = i === r ? 'active' : (isDone ? 'done' : '');
+    return `<div class="round-chip ${cls}">
+      <b>${i+1}</b>
+      <span>${rd.title.split(' ')[0]}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderRound(){
+  const r = state.currentRound;
+  const round = ROUNDS[r];
+
+  $('#roundNum').textContent = r + 1;
+  $('#roundTitle').textContent = round.title;
+  $('#roundSub').textContent = round.subtitle;
+  $('#roundIntro').textContent = round.intro;
+
+  const cardsEl = $('#qcards');
+  cardsEl.innerHTML = round.questions.map((q, i) => {
+    const done = state.done[qKey(r, i)];
+    return `<button class="qcard ${done ? 'done' : ''}" data-q="${i}">
+      <span class="qc-status">${done ? '✓' : ''}</span>
+      <div class="qc-label">Câu ${i+1}</div>
+      <div class="qc-type">${typeLabel(q.type)}</div>
+    </button>`;
+  }).join('');
+
+  $$('.qcard', cardsEl).forEach(el => {
+    el.addEventListener('click', () => {
+      const qi = Number(el.dataset.q);
+      const isDone = !!state.done[qKey(r, qi)];
+      openQuestion(r, qi, isDone);
+    });
+  });
+
+  const allDone = round.questions.every((_, i) => state.done[qKey(r, i)]);
+  const nextBtn = $('#btnNextRound');
+  nextBtn.disabled = !allDone;
+  nextBtn.textContent = (r === ROUNDS.length - 1) ? 'TỔNG KẾT →' : 'CHUYỂN VÒNG →';
+
+  updateHeader();
+}
+
+function showView(name){
+  state.view = name;
+  $('#roundView').classList.toggle('active', name === 'round');
+  $('#questionView').classList.toggle('active', name === 'question');
+}
+
+/* ============================================================
+   7. QUESTION VIEW
+   ============================================================ */
+function openQuestion(roundIdx, qIdx, review){
+  state.current = { roundIdx, qIdx, review };
+  showView('question');
+  renderQuestion(roundIdx, qIdx, review);
+  if(!review){
+    startTimer(ROUNDS[roundIdx].questions[qIdx].seconds);
+  }
+}
+
+function renderQuestion(roundIdx, qIdx, review){
+  const round = ROUNDS[roundIdx];
+  const q = round.questions[qIdx];
+  const wrap = $('#questionWrap');
+
+  const timerHtml = q.seconds > 0 ? `<div class="timer" id="qTimer">--:--</div>` : `<div class="timer static">∞</div>`;
+
+  const header = `
+    <div class="qhead">
+      <span class="round-tag">VÒNG ${roundIdx+1} · ${round.title}</span>
+      <span class="num-tag">CÂU ${qIdx+1}/${round.questions.length}</span>
+      ${review ? '<span class="review-tag">ĐÃ HOÀN THÀNH</span>' : ''}
+      ${timerHtml}
+    </div>`;
+
+  let body = '';
+
+  if(q.type === 'mc'){
+    body = `
+      <div class="q-text">${q.q}</div>
+      <div class="mc-grid" id="mcGrid">
+        ${q.options.map((opt, i) => `
+          <button class="mc-opt" data-opt="${i}">
+            <span class="mc-key">${'ABCD'[i]}</span>
+            <span class="mc-text">${esc(opt)}</span>
+            <span class="mc-mark"></span>
+          </button>`).join('')}
+      </div>
+      <div id="feedbackArea"></div>
+      <div class="q-actions">
+        ${review ? '' : '<button class="btn" id="btnShowAnswer">👁 HIỆN ĐÁP ÁN</button>'}
+        <button class="btn btn-primary" id="btnCloseQ">ĐÓNG CÂU HỎI →</button>
+      </div>`;
+  } else if(q.type === 'tf'){
+    body = `
+      <div class="q-text">${q.q}</div>
+      <div class="tf-wrap" id="tfWrap">
+        <button class="tf-btn" data-tf="true">ĐÚNG<span class="tf-mark"></span></button>
+        <button class="tf-btn" data-tf="false">SAI<span class="tf-mark"></span></button>
+      </div>
+      <div id="feedbackArea"></div>
+      <div class="q-actions">
+        ${review ? '' : '<button class="btn" id="btnShowAnswer">👁 HIỆN ĐÁP ÁN</button>'}
+        <button class="btn btn-primary" id="btnCloseQ">ĐÓNG CÂU HỎI →</button>
+      </div>`;
+  } else if(q.type === 'sort'){
+    const shuffled = q.events.slice().sort(() => Math.random() - 0.5);
+    body = `
+      <div class="q-text">${q.q}</div>
+      <div class="sort-instruction">Bấm vào các thẻ sự kiện để xếp vào ô 1 → 6. Bấm vào ô đã xếp để bỏ ra.</div>
+      <div class="sort-slots" id="sortSlots">
+        ${[0,1,2,3,4,5].map(i => `
+          <div class="sort-slot" data-slot="${i}">
+            <span class="slot-num">${i + 1}</span>
+            <span class="slot-text">Chưa chọn</span>
+          </div>`).join('')}
+      </div>
+      <div class="sort-pool" id="sortPool">
+        ${shuffled.map(ev => `
+          <button class="sort-card" data-id="${ev.id}">
+            <span class="sc-id">${ev.id}.</span>${esc(ev.text)}
+          </button>`).join('')}
+      </div>
+      <div id="feedbackArea"></div>
+      <div class="q-actions">
+        ${review ? '' : `
+          <button class="btn" id="btnCheckSort">KIỂM TRA</button>
+          <button class="btn" id="btnResetSort">LÀM LẠI</button>
+          <button class="btn" id="btnShowAnswer">👁 HIỆN ĐÁP ÁN</button>`}
+        <button class="btn btn-primary" id="btnCloseQ">ĐÓNG CÂU HỎI →</button>
+      </div>`;
+  } else if(q.type === 'open'){
+    body = `
+      <div class="open-q">${q.q}</div>
+      <div id="hintArea">${review ? `<div class="hint-box"><b>💡 GỢI Ý</b>${q.hint}</div>` : ''}</div>
+      <div class="q-actions">
+        ${review ? '' : '<button class="btn" id="btnShowHint">💡 HIỆN GỢI Ý</button>'}
+        <button class="btn btn-primary" id="btnCloseQ">ĐÓNG CÂU HỎI →</button>
+      </div>`;
+  }
+
+  wrap.innerHTML = header + body;
+  $('#btnCloseQ').addEventListener('click', closeQuestion);
+
+  if(q.type === 'mc') bindMC(q, review);
+  else if(q.type === 'tf') bindTF(q, review);
+  else if(q.type === 'sort') bindSort(q, review);
+  else if(q.type === 'open') bindOpen(q, review);
+}
+
+/* ---------- MC ---------- */
+function bindMC(q, review){
+  const grid = $('#mcGrid');
+  const feedbackArea = $('#feedbackArea');
+  let answered = false;
+  let answerShown = false;
+
+  function highlightChosen(idx){
+    $$('.mc-opt', grid).forEach((btn, i) => {
+      btn.disabled = true;
+      btn.classList.add('revealed');
+      if(i === idx){
+        btn.classList.add(i === q.correct ? 'correct' : 'wrong');
+        $('.mc-mark', btn).textContent = i === q.correct ? '✓' : '✗';
+      }
+    });
+  }
+  function highlightCorrect(){
+    $$('.mc-opt', grid).forEach((btn, i) => {
+      btn.disabled = true;
+      btn.classList.add('revealed');
+      if(i === q.correct){
+        btn.classList.add('correct');
+        $('.mc-mark', btn).textContent = '✓';
+      }
+    });
+  }
+
+  function doChoose(idx){
+    if(answered) return;
+    answered = true;
+    stopTimer();
+    highlightChosen(idx);
+    if(idx === q.correct){
+      feedbackArea.innerHTML = `<div class="feedback"><div class="fb-status ok">✓ CHÍNH XÁC!</div></div>`;
+      correctSound();
+    } else {
+      feedbackArea.innerHTML = `<div class="feedback"><div class="fb-status no">✗ CHƯA CHÍNH XÁC!</div></div>`;
+      wrongSound();
+    }
+  }
+
+  function doReveal(){
+    if(answerShown) return;
+    answerShown = true;
+    stopTimer();
+    highlightCorrect();
+    feedbackArea.innerHTML = `
+      <div class="feedback">
+        <div class="fb-answer-head">ĐÁP ÁN ĐÚNG: ${'ABCD'[q.correct]}</div>
+        <div class="fb-explain">${q.explain}</div>
+      </div>`;
+    if(!answered) correctSound();
+    const sa = $('#btnShowAnswer');
+    if(sa) sa.disabled = true;
+  }
+
+  if(review){ doReveal(); return; }
+
+  $$('.mc-opt', grid).forEach(btn => {
+    btn.addEventListener('click', () => doChoose(Number(btn.dataset.opt)));
+  });
+  const sa = $('#btnShowAnswer');
+  if(sa) sa.addEventListener('click', doReveal);
+}
+
+/* ---------- TRUE / FALSE ---------- */
+function bindTF(q, review){
+  const wrap = $('#tfWrap');
+  const feedbackArea = $('#feedbackArea');
+  let answered = false;
+  let answerShown = false;
+
+  function highlightChosen(chosen){
+    $$('.tf-btn', wrap).forEach(btn => {
+      btn.disabled = true;
+      btn.classList.add('revealed');
+      const val = btn.dataset.tf === 'true';
+      if(val === chosen){
+        btn.classList.add(val === q.correct ? 'correct' : 'wrong');
+        $('.tf-mark', btn).textContent = val === q.correct ? ' ✓' : ' ✗';
+      }
+    });
+  }
+  function highlightCorrect(){
+    $$('.tf-btn', wrap).forEach(btn => {
+      btn.disabled = true;
+      btn.classList.add('revealed');
+      const val = btn.dataset.tf === 'true';
+      if(val === q.correct){
+        btn.classList.add('correct');
+        $('.tf-mark', btn).textContent = ' ✓';
+      }
+    });
+  }
+
+  function doChoose(chosen){
+    if(answered) return;
+    answered = true;
+    stopTimer();
+    highlightChosen(chosen);
+    if(chosen === q.correct){
+      feedbackArea.innerHTML = `<div class="feedback"><div class="fb-status ok">✓ CHÍNH XÁC!</div></div>`;
+      correctSound();
+    } else {
+      feedbackArea.innerHTML = `<div class="feedback"><div class="fb-status no">✗ CHƯA CHÍNH XÁC!</div></div>`;
+      wrongSound();
+    }
+  }
+
+  function doReveal(){
+    if(answerShown) return;
+    answerShown = true;
+    stopTimer();
+    highlightCorrect();
+    feedbackArea.innerHTML = `
+      <div class="feedback">
+        <div class="fb-answer-head">ĐÁP ÁN ĐÚNG: ${q.correct ? 'ĐÚNG' : 'SAI'}</div>
+        <div class="fb-explain">${q.explain}</div>
+      </div>`;
+    if(!answered) correctSound();
+    const sa = $('#btnShowAnswer');
+    if(sa) sa.disabled = true;
+  }
+
+  if(review){ doReveal(); return; }
+
+  $$('.tf-btn', wrap).forEach(btn => {
+    btn.addEventListener('click', () => doChoose(btn.dataset.tf === 'true'));
+  });
+  const sa = $('#btnShowAnswer');
+  if(sa) sa.addEventListener('click', doReveal);
+}
+
+/* ---------- SORT ---------- */
+function bindSort(q, review){
+  const slots = $$('.sort-slot');
+  const cards = $$('.sort-card');
+  const feedbackArea = $('#feedbackArea');
+  const seq = [];
+  let locked = false;
+
+  function updateSlots(){
+    slots.forEach((s, i) => {
+      const txt = $('.slot-text', s);
+      if(i < seq.length){
+        const ev = q.events.find(e => e.id === seq[i]);
+        txt.textContent = ev ? ev.text : '';
+        s.classList.add('filled');
+        s.classList.remove('ok','bad');
+      } else {
+        txt.textContent = 'Chưa chọn';
+        s.classList.remove('filled','ok','bad');
+      }
+    });
+  }
+  function refreshPool(){
+    cards.forEach(c => {
+      if(seq.includes(c.dataset.id)) c.classList.add('placed');
+      else c.classList.remove('placed');
+    });
+  }
+
+  if(review){
+    q.order.forEach(id => seq.push(id));
+    updateSlots();
+    refreshPool();
+    slots.forEach(s => s.classList.add('ok'));
+    feedbackArea.innerHTML = `
+      <div class="feedback">
+        <div class="fb-answer-head">ĐÁP ÁN ĐÚNG: B → D → A → C → E → F</div>
+        <div class="fb-explain">${q.explain}</div>
+      </div>`;
+    return;
+  }
+
+  cards.forEach(c => {
+    c.addEventListener('click', () => {
+      if(locked || c.classList.contains('placed')) return;
+      if(seq.length >= 6) return;
+      seq.push(c.dataset.id);
+      updateSlots(); refreshPool();
+      tone(520, 0.05, 'square', 0.03);
+    });
+  });
+
+  slots.forEach((s, i) => {
+    s.addEventListener('click', () => {
+      if(locked) return;
+      if(i < seq.length){
+        seq.splice(i, 1);
+        updateSlots(); refreshPool();
+        tone(320, 0.06, 'square', 0.03);
+      }
+    });
+  });
+
+  const resetBtn = $('#btnResetSort');
+  if(resetBtn) resetBtn.addEventListener('click', () => {
+    if(locked) return;
+    seq.length = 0;
+    updateSlots(); refreshPool();
+    feedbackArea.innerHTML = '';
+  });
+
+  function doCheck(){
+    if(locked) return;
+    if(seq.length < 6){ toast('Hãy xếp đủ 6 sự kiện trước khi kiểm tra.', 'warn'); return; }
+    locked = true;
+    stopTimer();
+
+    let allOk = true;
+    slots.forEach((s, i) => {
+      const ev = q.events.find(e => e.id === seq[i]);
+      if(ev && ev.id === q.order[i]) s.classList.add('ok');
+      else { s.classList.add('bad'); allOk = false; }
+    });
+
+    if(allOk){
+      feedbackArea.innerHTML = `<div class="feedback"><div class="fb-status ok">✓ CHÍNH XÁC!</div></div>`;
+      correctSound();
+    } else {
+      feedbackArea.innerHTML = `<div class="feedback"><div class="fb-status no">✗ CHƯA CHÍNH XÁC!</div></div>`;
+      wrongSound();
+    }
+  }
+
+  function doReveal(){
+    if(locked) return;
+    locked = true;
+    stopTimer();
+    seq.length = 0;
+    q.order.forEach(id => seq.push(id));
+    updateSlots();
+    slots.forEach(s => s.classList.add('ok'));
+    refreshPool();
+    feedbackArea.innerHTML = `
+      <div class="feedback">
+        <div class="fb-answer-head">ĐÁP ÁN ĐÚNG: B → D → A → C → E → F</div>
+        <div class="fb-explain">${q.explain}</div>
+      </div>`;
+    const sa = $('#btnShowAnswer');
+    if(sa) sa.disabled = true;
+    correctSound();
+  }
+
+  const checkBtn = $('#btnCheckSort');
+  if(checkBtn) checkBtn.addEventListener('click', doCheck);
+  const sa = $('#btnShowAnswer');
+  if(sa) sa.addEventListener('click', doReveal);
+
+  updateSlots();
+  refreshPool();
+}
+
+/* ---------- OPEN ---------- */
+function bindOpen(q, review){
+  if(review) return;
+  const btn = $('#btnShowHint');
+  if(btn) btn.addEventListener('click', () => {
+    const area = $('#hintArea');
+    if(area.dataset.shown){
+      area.innerHTML = '';
+      delete area.dataset.shown;
+      btn.textContent = '💡 HIỆN GỢI Ý';
+    } else {
+      area.innerHTML = `<div class="hint-box"><b>💡 GỢI Ý</b>${q.hint}</div>`;
+      area.dataset.shown = '1';
+      btn.textContent = 'ẨN GỢI Ý';
+      tone(660, 0.12, 'sine', 0.05);
+    }
+  });
+}
+
+/* ============================================================
+   8. TIMER
+   ============================================================ */
+function startTimer(seconds){
+  stopTimer();
+  if(!seconds || seconds <= 0){
+    const el = $('#qTimer');
+    if(el){ el.textContent = '∞'; el.classList.add('static'); }
+    return;
+  }
+  timerState.remain = seconds;
+  timerState.total = seconds;
+  timerState.paused = false;
+  updateTimerUI();
+  timerState.id = setInterval(() => {
+    if(timerState.paused) return;
+    timerState.remain -= 0.25;
+    if(timerState.remain <= 0){
+      timerState.remain = 0;
+      stopTimer();
+      const el = $('#qTimer');
+      if(el){ el.textContent = '00:00'; el.classList.add('timeup'); }
+      onTimeUp();
+      return;
+    }
+    updateTimerUI();
+  }, 250);
+}
+function updateTimerUI(){
+  const el = $('#qTimer');
+  if(!el) return;
+  const s = Math.max(0, Math.ceil(timerState.remain));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  el.textContent = pad2(m) + ':' + pad2(r);
+  el.classList.toggle('low', timerState.remain <= 5 && timerState.remain > 0);
+}
+function stopTimer(){
+  if(timerState.id){ clearInterval(timerState.id); timerState.id = null; }
+  const el = $('#qTimer');
+  if(el){ el.classList.remove('timeup','low'); }
+}
+function onTimeUp(){
+  toast('⏰ Hết thời gian gợi ý – MC chủ động chốt đáp án.', 'warn');
+  tone(220, 0.4, 'sine', 0.05);
+}
+function togglePauseTimer(){
+  const el = $('#qTimer');
+  if(!el || timerState.remain <= 0) return;
+  timerState.paused = !timerState.paused;
+  el.classList.toggle('paused', timerState.paused);
+  toast(timerState.paused ? '⏸ Tạm dừng đồng hồ' : '▶ Tiếp tục đồng hồ', 'info');
+}
+
+/* ============================================================
+   9. CLOSE QUESTION
+   ============================================================ */
+function closeQuestion(){
+  stopTimer();
+  if(state.current){
+    const { roundIdx, qIdx, review } = state.current;
+    if(!review) state.done[qKey(roundIdx, qIdx)] = true;
+  }
+  state.current = null;
+  showView('round');
+  renderRound();
+
+  const r = state.currentRound;
+  const allDone = ROUNDS[r].questions.every((_, i) => state.done[qKey(r, i)]);
+  if(allDone){
+    toast(`✓ Hoàn thành Vòng ${r+1}! Bấm CHUYỂN VÒNG để tiếp tục.`, 'ok');
+    chimeSound();
+  }
+}
+
+/* ============================================================
+   10. CALLER PANEL
+   ============================================================ */
+function updateCallerStatus(){
+  const called = caller.called.size;
+  const total = VALID_NUMBERS.length;
+  $('#callStatus').innerHTML = `Đã gọi <b>${called}</b>/${total} · Còn <b>${total - called}</b> số`;
+}
+function showCallResult(num){
+  const el = $('#callResult');
+  el.textContent = `GỌI HỌC SINH SỐ ${pad2(num)}!`;
+  el.classList.add('show');
+}
+async function handleCallNumber(){
+  if(caller.busy) return;
+  const pool = VALID_NUMBERS.filter(n => !caller.called.has(n));
+  if(!pool.length){
+    toast('Đã gọi hết 39 số. Bấm LÀM MỚI để reset danh sách.', 'warn');
+    return;
+  }
+  caller.busy = true;
+  const btn = $('#btnCallNumber');
+  btn.disabled = true;
+  $('#callPost').hidden = true;
+  $('#callResult').classList.remove('show');
+  $('#callResult').textContent = '';
+
+  const num = pool[Math.floor(Math.random() * pool.length)];
+  await flipToNumber(num);
+
+  caller.current = num;
+  caller.called.add(num);
+
+  showCallResult(num);
+  chimeSound();
+  caller.busy = false;
+  btn.disabled = false;
+  $('#callPost').hidden = false;
+  updateCallerStatus();
+}
+function handleAnswered(){
+  $('#callPost').hidden = true;
+  toast('Đã ghi nhận. Bấm GỌI SỐ để gọi học sinh tiếp theo.', 'ok');
+}
+async function handleAbsent(){
+  if(caller.busy) return;
+  const absent = caller.current;
+  if(absent == null) return;
+
+  caller.called.delete(absent);
+  caller.busy = true;
+  const btn = $('#btnCallNumber');
+  btn.disabled = true;
+  $('#callPost').hidden = true;
+  $('#callResult').classList.remove('show');
+  $('#callResult').textContent = '';
+
+  const pool = VALID_NUMBERS.filter(n => !caller.called.has(n) && n !== absent);
+  if(!pool.length){
+    caller.busy = false;
+    btn.disabled = false;
+    toast('Không còn số khác để gọi.', 'warn');
+    return;
+  }
+  const num = pool[Math.floor(Math.random() * pool.length)];
+  await flipToNumber(num);
+
+  caller.current = num;
+  caller.called.add(num);
+
+  showCallResult(num);
+  chimeSound();
+  caller.busy = false;
+  btn.disabled = false;
+  $('#callPost').hidden = false;
+  updateCallerStatus();
+}
+function resetCaller(){
+  if(!confirm('Làm mới toàn bộ danh sách gọi tên?')) return;
+  caller.called.clear();
+  caller.current = null;
+  setDigitInstant($('#callTens'), 0);
+  setDigitInstant($('#callUnits'), 0);
+  $('#callResult').classList.remove('show');
+  $('#callResult').textContent = '';
+  $('#callPost').hidden = true;
+  updateCallerStatus();
+  toast('Đã làm mới danh sách gọi tên.', 'ok');
+}
+
+/* ============================================================
+   11. OVERLAY / TOAST
+   ============================================================ */
+let toastTimer = null;
+function toast(msg, type){
+  let t = $('#toast');
+  if(!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.className = 'show ' + (type || 'info');
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3400);
+}
+function showOverlay(html, actions){
+  const ov = $('#overlay');
+  ov.innerHTML = `<div class="overlay-box">${html}</div>`;
+  ov.classList.remove('hidden');
+  $$('[data-act]', ov).forEach(btn => {
+    btn.addEventListener('click', () => {
+      const fn = actions && actions[btn.dataset.act];
+      if(fn) fn();
+    });
+  });
+}
+function hideOverlay(){
+  const ov = $('#overlay');
+  ov.classList.add('hidden');
+  ov.innerHTML = '';
+}
+
+/* ============================================================
+   12. INTRO / HELP / SUMMARY
+   ============================================================ */
+function showIntro(){
+  showOverlay(`
+    <h2 class="intro-title">HÀNH TRÌNH GIẢI MÃ LỊCH SỬ</h2>
+    <p class="intro-sub">ĐẠI CHIẾN 1075 – 1077</p>
+    <p class="intro-era">MỖI CÂU HỎI – MỘT BÍ MẬT · MỖI LẦN GỌI TÊN – MỘT CƠ HỘI</p>
+    <div class="intro-msg">
+      “Đại Việt đang đứng trước nguy cơ xâm lược. Năm vòng giải mã đang chờ.
+      Mỗi câu hỏi mở ra một mảnh ghép lịch sử. Bảng gọi số bên phải sẽ gọi tên những nhà chiến lược tài ba của lớp.
+      Hãy cùng khám phá và ghi nhớ cuộc kháng chiến chống Tống 1075–1077!”
+    </div>
+    <div class="intro-actions">
+      <button class="btn btn-primary" data-act="start">BẮT ĐẦU</button>
+      <button class="btn" data-act="help">HƯỚNG DẪN</button>
+    </div>`, {
+    start: () => { hideOverlay(); },
+    help: showHelp
+  });
+}
+
+function showHelp(){
+  showOverlay(`
+    <h2>HƯỚNG DẪN CHƠI</h2>
+    <ul class="help-list">
+      <li><b>Một người điều khiển (MC)</b> vận hành toàn bộ. Không chia đội, không điểm số, không bảng xếp hạng.</li>
+      <li><b>Màn hình chia 2 phần</b>: bên trái là câu hỏi của vòng hiện tại; bên phải là <b>bảng gọi học sinh</b> (bảng lật tỉ số) — hoạt động độc lập với câu hỏi.</li>
+      <li><b>5 vòng</b>: Mật mã lịch sử → Dòng chảy thời gian → Bộ não quân sự → Giải cứu lịch sử → Nhà chiến lược tài ba.</li>
+      <li><b>Mở câu hỏi</b>: bấm trực tiếp vào thẻ "Câu 1, Câu 2, …" của vòng. Không có random — MC chủ động mở.</li>
+      <li>Thẻ đã trả lời chuyển sang trạng thái ✓ và mờ đi; có thể bấm lại để xem lại nội dung (không mở lại quy trình trả lời).</li>
+      <li><b>Chuyển vòng</b>: chỉ bật khi tất cả thẻ của vòng đã mở.</li>
+      <li><b>Bảng gọi học sinh</b> (bên phải): bấm <b>GỌI SỐ</b> để lật ra một số chưa gọi trong 39 số. Sau khi gọi: <b>ĐÃ TRẢ LỜI</b> hoặc <b>VẮNG – GỌI LẠI</b>. <b>LÀM MỚI DANH SÁCH</b> đặt lại toàn bộ.</li>
+      <li><b>Trả lời</b> (trắc nghiệm / đúng-sai / sắp xếp): sau khi MC bấm chọn, hệ thống chỉ hiện <b>✓ CHÍNH XÁC</b> hoặc <b>✗ CHƯA CHÍNH XÁC</b> — <b>không</b> tự hiện đáp án đúng. Muốn công bố đáp án, bấm <b>👁 HIỆN ĐÁP ÁN</b>.</li>
+      <li><b>Câu hỏi mở</b>: bấm <b>💡 HIỆN GỢI Ý</b>, thảo luận cả lớp, không chấm điểm.</li>
+      <li>Phím tắt: <b>G</b> = GỌI SỐ · <b>Enter</b> = ĐÓNG CÂU HỎI · <b>P</b> = tạm dừng đồng hồ · <b>F</b> = toàn màn hình.</li>
+    </ul>
+    <button class="btn btn-primary" data-act="close">ĐÃ HIỂU</button>`, {
+    close: hideOverlay
+  });
+}
+
+function showSummary(){
+  showOverlay(`
+    <div class="seal-row">
+      ${['I','II','III'].map(l => `
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="3"/>
+          <circle cx="50" cy="50" r="39.5" fill="rgba(100,31,40,.85)" stroke="currentColor" stroke-width="1.4"/>
+          <circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 4"/>
+          <text x="50" y="59" text-anchor="middle" font-family="Georgia,serif" font-weight="bold"
+                font-size="26" fill="currentColor">${l}</text>
+        </svg>`).join('')}
+    </div>
+    <h2>HÀNH TRÌNH HOÀN TẤT</h2>
+    <p class="intro-sub" style="margin-bottom:6px">BA ẤN HỢP NHẤT – CHIẾN THẮNG ĐẠI VIỆT</p>
+    <p class="intro-era" style="margin-bottom:18px">CHỦ ĐỘNG – VỮNG CHẮC – LINH HOẠT</p>
+    <p style="font-size:1.02rem;line-height:1.8;max-width:680px;margin:0 auto 22px">
+      Đã hoàn thành <b>20 câu hỏi</b> qua <b>5 vòng</b>.<br>
+      Từ tư tưởng <b>Tiên phát chế nhân</b>, phòng tuyến <b>sông Như Nguyệt vững chắc</b>,
+      đến nghệ thuật <b>vừa đánh vừa đàm linh hoạt</b> — đó là <b>trí tuệ – đoàn kết – bản lĩnh</b> của Đại Việt thời Lý.
+    </p>
+    <div class="intro-actions">
+      <button class="btn btn-primary" data-act="restart">CHƠI LẠI TỪ ĐẦU</button>
+      <button class="btn" data-act="close">ĐÓNG</button>
+    </div>`, {
+    restart: () => { hideOverlay(); restartGame(); },
+    close: hideOverlay
+  });
+  chimeSound();
+}
+
+/* ============================================================
+   13. START / RESTART
+   ============================================================ */
+function startGame(){
+  state.currentRound = 0;
+  state.done = {};
+  state.current = null;
+  state.view = 'round';
+
+  caller.called.clear();
+  caller.current = null;
+  caller.busy = false;
+  setDigitInstant($('#callTens'), 0);
+  setDigitInstant($('#callUnits'), 0);
+  $('#callResult').classList.remove('show');
+  $('#callResult').textContent = '';
+  $('#callPost').hidden = true;
+  updateCallerStatus();
+
+  showView('round');
+  renderRound();
+}
+
+function restartGame(){
+  if(!confirm('Chơi lại từ đầu? Toàn bộ tiến độ câu hỏi và danh sách gọi tên sẽ được đặt lại.')) return;
+  startGame();
+  toast('Đã đặt lại toàn bộ – bắt đầu ván mới!', 'ok');
+}
+
+/* ============================================================
+   14. FULLSCREEN
+   ============================================================ */
+function toggleFull(){
+  if(!document.fullscreenElement){
+    (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || function(){}).call(document.documentElement);
+  } else {
+    (document.exitFullscreen || document.webkitExitFullscreen || function(){}).call(document);
+  }
+}
+
+/* ============================================================
+   15. INIT
+   ============================================================ */
+function init(){
+  updateHeader();
+  renderRound();
+
+  $('#btnNextRound').addEventListener('click', () => {
+    const r = state.currentRound;
+    if(r >= ROUNDS.length - 1){
+      showSummary();
+    } else {
+      state.currentRound = r + 1;
+      showView('round');
+      renderRound();
+      toast(`Chuyển sang Vòng ${state.currentRound+1} – ${ROUNDS[state.currentRound].title}`, 'ok');
+    }
+  });
+
+  $('#btnCallNumber').addEventListener('click', handleCallNumber);
+  $('#btnAnswered').addEventListener('click', handleAnswered);
+  $('#btnAbsent').addEventListener('click', handleAbsent);
+  $('#btnResetCaller').addEventListener('click', resetCaller);
+
+  $('#btnSound').addEventListener('click', () => {
+    state.sound = !state.sound;
+    $('#btnSound').classList.toggle('off', !state.sound);
+    if(state.sound) tone(660, 0.1, 'sine', 0.05);
+  });
+  $('#btnFx').addEventListener('click', () => {
+    state.fx = !state.fx;
+    document.body.classList.toggle('no-fx', !state.fx);
+    $('#btnFx').classList.toggle('off', !state.fx);
+  });
+  $('#btnFull').addEventListener('click', toggleFull);
+  $('#btnHelp').addEventListener('click', showHelp);
+  $('#btnRestart').addEventListener('click', restartGame);
+
+  document.addEventListener('keydown', e => {
+    if(e.target.matches('input, textarea')) return;
+    const ov = $('#overlay');
+    const overlayOpen = !ov.classList.contains('hidden');
+
+    if(e.key === 'Escape'){
+      // không tự đóng overlay
+      return;
+    }
+    if(e.key === 'g' || e.key === 'G'){
+      if(overlayOpen) return;
+      e.preventDefault();
+      handleCallNumber();
+      return;
+    }
+    if(e.key === 'Enter'){
+      if(overlayOpen){
+        const b = $('[data-act]', ov);
+        if(b){ e.preventDefault(); b.click(); }
+        return;
+      }
+      if(state.view === 'question'){
+        e.preventDefault();
+        const closeBtn = $('#btnCloseQ');
+        if(closeBtn) closeBtn.click();
+      }
+      return;
+    }
+    if(e.key === 'p' || e.key === 'P'){
+      if(state.view === 'question'){ e.preventDefault(); togglePauseTimer(); }
+      return;
+    }
+    if(e.key === 'f' || e.key === 'F'){ e.preventDefault(); toggleFull(); }
+  });
+
+  showIntro();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+if(document.readyState !== 'loading'){ init(); }
+</script>
+</body>
+</html>
